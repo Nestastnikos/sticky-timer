@@ -64,11 +64,24 @@ func _on_resized() -> void:
 func _icon_button(icon_path: String) -> Button:
 	var btn := Button.new()
 	btn.icon = load(icon_path)
-	btn.flat = true
 	btn.expand_icon = true
 	btn.custom_minimum_size = Vector2(28, 28)
 	btn.add_theme_constant_override("icon_max_width", 20)
+	btn.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+	btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	var hover := _hover_box(0.15)
+	btn.add_theme_stylebox_override("hover", hover)
+	var pressed := _hover_box(0.24)
+	btn.add_theme_stylebox_override("pressed", pressed)
 	return btn
+
+
+func _hover_box(alpha: float) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(1, 1, 1, alpha)
+	sb.set_corner_radius_all(6)
+	sb.set_content_margin_all(6)
+	return sb
 
 
 func _on_tick(left: float, _total: float) -> void:

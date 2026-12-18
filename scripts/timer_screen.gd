@@ -83,4 +83,4 @@ func _draw() -> void:
 		frac = clampf(AppState.time_left / AppState.total_seconds, 0.0, 1.0)
 	draw_arc(c, r - 6.0, -PI / 2.0, -PI / 2.0 + TAU, 128, Color(1, 1, 1, 0.07), 7.0, true)
 	var col := Color(0.36, 0.74, 0.97, 0.30 if AppState.paused else 0.95)
-	draw_arc(c, r - 6.0, -PI / 2.0, -PI / 2.0 + TAU * frac, 128, col, 7.0, true)
+	draw_arc(c, r - 6.0, -PI / 2.0 + TAU * (1.0 - frac), -PI / 2.0 + TAU, 128, col, 7.0, true)

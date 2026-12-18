@@ -4,6 +4,7 @@ extends Node
 signal state_changed(new_state: int)
 signal timer_tick(time_left: float, total: float)
 signal timer_finished
+signal pause_changed(paused: bool)
 
 enum State { CONFIG, TIMER, SOUND }
 
@@ -23,7 +24,10 @@ var state: int = State.CONFIG:
 var duration_minutes: int = DEFAULT_DURATION_MIN
 var time_left: float = 0.0
 var total_seconds: float = 0.0
-var paused: bool = false
+var paused: bool = false:
+	set(value):
+		paused = value
+		pause_changed.emit(value)
 
 
 func _process(delta: float) -> void:

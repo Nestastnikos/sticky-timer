@@ -46,7 +46,13 @@ func _ready() -> void:
 	row.add_child(stop_btn)
 
 	AppState.timer_tick.connect(_on_tick)
+	AppState.pause_changed.connect(_on_pause_changed)
 	resized.connect(_on_resized)
+
+
+func _on_pause_changed(paused: bool) -> void:
+	_pause_btn.icon = _icon_play if paused else _icon_pause
+	queue_redraw()
 
 
 func _on_resized() -> void:
@@ -70,7 +76,6 @@ func _on_tick(left: float, _total: float) -> void:
 		_label.text = "%dm" % ceili(left / 60.0)
 	else:
 		_label.text = "%ds" % int(left)
-	_pause_btn.icon = _icon_play if AppState.paused else _icon_pause
 	queue_redraw()
 
 

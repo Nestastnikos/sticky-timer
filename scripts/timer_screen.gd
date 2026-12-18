@@ -4,44 +4,58 @@ extends Control
 signal pause_pressed
 signal stop_pressed
 
+const ICON_PAUSE := "res://assets/icons/pause.svg"
+const ICON_PLAY := "res://assets/icons/play.svg"
+const ICON_STOP := "res://assets/icons/stop.svg"
+
 var _label: Label
 var _pause_btn: Button
+var _icon_pause: Texture2D = preload(ICON_PAUSE)
+var _icon_play: Texture2D = preload(ICON_PLAY)
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	visible = false
 
+	var center := CenterContainer.new()
+	add_child(center)
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 2)
+	center.add_child(vbox)
+
 	_label = Label.new()
-	_label.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_label.add_theme_font_size_override("font_size", 48)
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_label)
+	vbox.add_child(_label)
 
-	var bottom := CenterContainer.new()
-	add_child(bottom)
-	bottom.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	bottom.offset_top = -64.0
-	bottom.offset_bottom = -20.0
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	bottom.add_child(row)
+	row.add_theme_constant_override("separation", 8)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	vbox.add_child(row)
 
-	_pause_btn = Button.new()
-	_pause_btn.text = "Pause"
-	_pause_btn.custom_minimum_size = Vector2(72, 28)
+	_pause_btn = _icon_button(ICON_PAUSE)
 	_pause_btn.pressed.connect(func(): pause_pressed.emit())
 	row.add_child(_pause_btn)
 
-	var stop_btn := Button.new()
-	stop_btn.text = "Stop"
-	stop_btn.custom_minimum_size = Vector2(72, 28)
+	var stop_btn := _icon_button(ICON_STOP)
 	stop_btn.pressed.connect(func(): stop_pressed.emit())
 	row.add_child(stop_btn)
 
 	AppState.timer_tick.connect(_on_tick)
+
+
+func _icon_button(icon_path: String) -> Button:
+	var btn := Button.new()
+	btn.icon = load(icon_path)
+	btn.flat = true
+	btn.expand_icon = true
+	btn.custom_minimum_size = Vector2(28, 28)
+	btn.add_theme_constant_override("icon_max_width", 20)
+	return btn
 
 
 func _on_tick(left: float, _total: float) -> void:
@@ -49,7 +63,7 @@ func _on_tick(left: float, _total: float) -> void:
 		_label.text = "%dm" % ceili(left / 60.0)
 	else:
 		_label.text = "%ds" % int(left)
-	_pause_btn.text = "Resume" if AppState.paused else "Pause"
+	_pause_btn.icon = _icon_play if AppState.paused else _icon_pause
 	queue_redraw()
 
 

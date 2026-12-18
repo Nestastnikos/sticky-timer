@@ -32,8 +32,10 @@ func _ready() -> void:
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(spacer)
 	var sound_btn := Button.new()
-	sound_btn.text = "Sound"
-	sound_btn.custom_minimum_size = Vector2(64, 26)
+	sound_btn.icon = load("res://assets/icons/note.svg")
+	sound_btn.expand_icon = true
+	sound_btn.custom_minimum_size = Vector2(30, 26)
+	sound_btn.add_theme_constant_override("icon_max_width", 16)
 	sound_btn.pressed.connect(func(): settings_pressed.emit())
 	top.add_child(sound_btn)
 	var close_btn := Button.new()
@@ -51,8 +53,10 @@ func _ready() -> void:
 	center.add_child(row)
 
 	var dec := Button.new()
-	dec.text = "<"
-	dec.custom_minimum_size = Vector2(40, 44)
+	dec.icon = load("res://assets/icons/arrow-left.svg")
+	dec.expand_icon = true
+	dec.custom_minimum_size = Vector2(38, 44)
+	dec.add_theme_constant_override("icon_max_width", 22)
 	dec.pressed.connect(func(): _set_minutes(_current_minutes() - AppState.ARROW_STEP))
 	row.add_child(dec)
 
@@ -67,8 +71,10 @@ func _ready() -> void:
 	row.add_child(_line)
 
 	var inc := Button.new()
-	inc.text = ">"
-	inc.custom_minimum_size = Vector2(40, 44)
+	inc.icon = load("res://assets/icons/arrow-right.svg")
+	inc.expand_icon = true
+	inc.custom_minimum_size = Vector2(38, 44)
+	inc.add_theme_constant_override("icon_max_width", 22)
 	inc.pressed.connect(func(): _set_minutes(_current_minutes() + AppState.ARROW_STEP))
 	row.add_child(inc)
 

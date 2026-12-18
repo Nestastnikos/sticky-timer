@@ -1,5 +1,33 @@
 extends Control
+## Root: wires screens to AppState, owns the right-click quit menu.
+
+@onready var _config: Control = $ConfigScreen
+@onready var _menu: PopupMenu = $QuitMenu
 
 
 func _ready() -> void:
-	pass
+	AppState.state_changed.connect(_on_state_changed)
+	_config.start_pressed.connect(_on_start_pressed)
+	_config.settings_pressed.connect(func(): AppState.state = AppState.State.SOUND)
+	if _menu.item_count == 0:
+		_menu.add_item("Quit")
+	_menu.id_pressed.connect(func(_id): get_tree().quit())
+	_apply_state(AppState.state)
+
+
+func _on_start_pressed(minutes: int) -> void:
+	AppState.start(minutes)
+
+
+func _on_state_changed(_s: int) -> void:
+	_apply_state(AppState.state)
+
+
+func _apply_state(s: int) -> void:
+	_config.visible = s == AppState.State.CONFIG
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+		_menu.position = Vector2i(event.position).clamp(Vector2i.ZERO, Vector2i(size) - Vector2i(72, 40))
+		_menu.popup()

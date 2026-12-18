@@ -34,18 +34,18 @@ func _ready() -> void:
 	vbox.add_theme_constant_override("separation", 8)
 	panel.add_child(vbox)
 
-	# Top row: back button left, title anchored to exact center.
+	# Top row: back button left (full row height), title anchored to exact center.
 	var top := Control.new()
 	top.custom_minimum_size = Vector2(0, 26)
 	vbox.add_child(top)
 	var back := Button.new()
-	back.icon = load("res://assets/icons/arrow-left.svg")
+	back.icon = load("res://assets/icons/back.svg")
 	back.expand_icon = true
 	back.custom_minimum_size = Vector2(30, 26)
 	back.add_theme_constant_override("icon_max_width", 16)
 	back.pressed.connect(func(): back_pressed.emit())
 	top.add_child(back)
-	back.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
+	back.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
 	var title := Label.new()
 	title.text = "Sounds"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

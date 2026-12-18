@@ -4,11 +4,11 @@ extends Node
 signal sounds_changed
 
 const CUSTOM_DIR := "user://sounds"
-const DEFAULT_SOUND := "res://assets/sounds/alarm-clock-elapsed.oga"
+const DEFAULT_SOUND := "res://assets/sounds/alarm-clock-elapsed.ogg"
 const BUNDLED := [
-	"res://assets/sounds/alarm-clock-elapsed.oga",
-	"res://assets/sounds/complete.oga",
-	"res://assets/sounds/bell.oga",
+	"res://assets/sounds/alarm-clock-elapsed.ogg",
+	"res://assets/sounds/complete.ogg",
+	"res://assets/sounds/bell.ogg",
 ]
 const SUPPORTED_EXTS := ["oga", "ogg", "wav", "mp3"]
 

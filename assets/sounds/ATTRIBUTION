@@ -4,6 +4,6 @@ Source: sound-theme-freedesktop 0.8 (https://people.freedesktop.org/~mccann/dist
 License: Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0) /
 GNU General Public License version 2 or later, at your option.
 Files:
-- alarm-clock-elapsed.oga
-- complete.oga
-- bell.oga
+- alarm-clock-elapsed.ogg
+- complete.ogg
+- bell.ogg

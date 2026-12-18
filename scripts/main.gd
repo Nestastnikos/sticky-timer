@@ -9,6 +9,7 @@ extends Control
 
 func _ready() -> void:
 	AppState.state_changed.connect(_on_state_changed)
+	AppState.timer_finished.connect(_on_timer_finished)
 	_config.start_pressed.connect(_on_start_pressed)
 	_config.settings_pressed.connect(func(): AppState.state = AppState.State.SOUND)
 	_timer.pause_pressed.connect(func(): AppState.toggle_pause())
@@ -24,6 +25,10 @@ func _on_start_pressed(minutes: int) -> void:
 	SoundLibrary.stop()
 	ConfigStore.set_last_duration(minutes)
 	AppState.start(minutes)
+
+
+func _on_timer_finished() -> void:
+	SoundLibrary.play(SoundLibrary.resolve_selected())
 
 
 func _on_state_changed(_s: int) -> void:

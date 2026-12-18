@@ -67,8 +67,10 @@ func _icon_button(icon_path: String) -> Button:
 	btn.expand_icon = true
 	btn.custom_minimum_size = Vector2(28, 28)
 	btn.add_theme_constant_override("icon_max_width", 20)
-	btn.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
-	btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	var padded := StyleBoxEmpty.new()
+	padded.set_content_margin_all(6)
+	btn.add_theme_stylebox_override("normal", padded)
+	btn.add_theme_stylebox_override("focus", padded)
 	var hover := _hover_box(0.15)
 	btn.add_theme_stylebox_override("hover", hover)
 	var pressed := _hover_box(0.24)

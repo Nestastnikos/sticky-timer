@@ -4,7 +4,7 @@ extends Control
 signal back_pressed
 
 const ACCENT := Color(0.36, 0.74, 0.97)
-const CONFIRMED_BG := Color(1, 1, 1, 0.12)
+const CONFIRMED_BG := Color(0.36, 0.74, 0.97, 0.25)
 const CLEAR_BG := Color(0, 0, 0, 0)
 
 var _list: ItemList
@@ -48,10 +48,15 @@ func _ready() -> void:
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(spacer)
+	var center := CenterContainer.new()
+	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(center)
 	var title := Label.new()
 	title.text = "Sounds"
-	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	top.add_child(title)
+	center.add_child(title)
+	var balance := Control.new()
+	balance.custom_minimum_size = back.custom_minimum_size
+	top.add_child(balance)
 
 	_list = ItemList.new()
 	_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -99,8 +104,8 @@ func _icon_button(icon_path: String) -> Button:
 	var btn := Button.new()
 	btn.icon = load(icon_path)
 	btn.expand_icon = true
-	btn.custom_minimum_size = Vector2(28, 28)
-	btn.add_theme_constant_override("icon_max_width", 20)
+	btn.custom_minimum_size = Vector2(32, 32)
+	btn.add_theme_constant_override("icon_max_width", 24)
 	var padded := StyleBoxEmpty.new()
 	padded.set_content_margin_all(6)
 	btn.add_theme_stylebox_override("normal", padded)
@@ -151,9 +156,16 @@ func _rebuild() -> void:
 			selected_idx = idx
 	if selected_idx >= 0:
 		_list.select(selected_idx)
-		_list.scroll_to_item(selected_idx)
+		_center_item.call_deferred(selected_idx)
 	_refresh_confirmed_marker()
 	_refresh_confirm_state()
+
+
+func _center_item(idx: int) -> void:
+	var rect := _list.get_item_rect(idx)
+	var bar := _list.get_v_scroll_bar()
+	var target := rect.position.y + rect.size.y / 2.0 - _list.size.y / 2.0
+	bar.value = clampf(target, 0.0, bar.max_value)
 
 
 func _refresh_confirmed_marker() -> void:
@@ -202,9 +214,11 @@ func _on_confirm_pressed() -> void:
 
 func _confirm(path: String) -> void:
 	ConfigStore.set_sound_path("" if path == SoundLibrary.DEFAULT_SOUND else path)
-	_draft_path = _confirmed_path()
+	_draft_path = SoundLibrary.resolve_selected()
 	_rebuild()
 	SoundLibrary.play(_draft_path)
+	_refresh_confirmed_marker()
+	_refresh_confirm_state()
 
 
 func _on_file_selected(path: String) -> void:

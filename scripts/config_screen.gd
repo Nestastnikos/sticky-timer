@@ -57,7 +57,7 @@ func _ready() -> void:
 	row.add_child(dec)
 
 	_line = LineEdit.new()
-	_line.text = str(AppState.duration_minutes)
+	_line.text = str(ConfigStore.last_duration)
 	_line.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_line.max_length = 3
 	_line.custom_minimum_size = Vector2(64, 44)
@@ -86,7 +86,7 @@ func _ready() -> void:
 func _current_minutes() -> int:
 	var v := _line.text.to_int()
 	if v <= 0:
-		v = AppState.duration_minutes
+		v = ConfigStore.last_duration
 	return v
 
 

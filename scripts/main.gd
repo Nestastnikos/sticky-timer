@@ -19,6 +19,7 @@ func _ready() -> void:
 
 
 func _on_start_pressed(minutes: int) -> void:
+	ConfigStore.set_last_duration(minutes)
 	AppState.start(minutes)
 
 

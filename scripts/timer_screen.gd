@@ -46,6 +46,13 @@ func _ready() -> void:
 	row.add_child(stop_btn)
 
 	AppState.timer_tick.connect(_on_tick)
+	resized.connect(_on_resized)
+
+
+func _on_resized() -> void:
+	var fs := int(clampf(minf(size.x, size.y) * 0.22, 20.0, 48.0))
+	_label.add_theme_font_size_override("font_size", fs)
+	queue_redraw()
 
 
 func _icon_button(icon_path: String) -> Button:

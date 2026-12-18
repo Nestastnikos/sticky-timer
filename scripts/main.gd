@@ -2,6 +2,7 @@ extends Control
 ## Root: wires screens to AppState, owns the right-click quit menu.
 
 @onready var _config: Control = $ConfigScreen
+@onready var _timer: Control = $TimerScreen
 @onready var _menu: PopupMenu = $QuitMenu
 
 
@@ -25,6 +26,7 @@ func _on_state_changed(_s: int) -> void:
 
 func _apply_state(s: int) -> void:
 	_config.visible = s == AppState.State.CONFIG
+	_timer.visible = s == AppState.State.TIMER
 
 
 func _unhandled_input(event: InputEvent) -> void:

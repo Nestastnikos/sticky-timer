@@ -7,6 +7,7 @@ const TIMER_MIN_SIZE := Vector2i(125, 125)
 
 var _config_size := CONFIG_MIN_SIZE
 var _timer_size := CONFIG_MIN_SIZE
+var _timer_prev_size := CONFIG_MIN_SIZE
 
 @onready var _config: Control = $ConfigScreen
 @onready var _timer: Control = $TimerScreen
@@ -51,6 +52,7 @@ func _apply_state(s: int) -> void:
 	if s == AppState.State.TIMER:
 		win.min_size = TIMER_MIN_SIZE
 		win.size = _timer_size
+		_timer_prev_size = _timer_size
 	else:
 		win.min_size = CONFIG_MIN_SIZE
 		win.size = _config_size
@@ -59,11 +61,24 @@ func _apply_state(s: int) -> void:
 func _on_window_resized() -> void:
 	var win := get_window()
 	if AppState.state == AppState.State.TIMER:
-		var square := maxi(maxi(win.size.x, win.size.y), TIMER_MIN_SIZE.x)
-		if win.size != Vector2i(square, square):
-			win.size = Vector2i(square, square)
+		var s := win.size
+		var dw := s.x - _timer_prev_size.x
+		var dh := s.y - _timer_prev_size.y
+		var side: int
+		if absi(dw) > absi(dh):
+			side = s.x
+		elif absi(dh) > absi(dw):
+			side = s.y
+		elif s != _timer_prev_size:
+			side = maxi(s.x, s.y)
 		else:
-			_timer_size = win.size
+			return
+		side = maxi(side, TIMER_MIN_SIZE.x)
+		var snapped := Vector2i(side, side)
+		_timer_prev_size = snapped
+		_timer_size = snapped
+		if win.size != snapped:
+			win.size = snapped
 	else:
 		_config_size = win.size
 

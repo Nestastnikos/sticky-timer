@@ -1,11 +1,18 @@
 extends Control
-## Sound settings overlay: list with preview, custom import, back.
+## Sound settings overlay: pick a sound, preview it, confirm explicitly.
 
 signal back_pressed
 
+const ACCENT := Color(0.36, 0.74, 0.97)
+const CONFIRMED_BG := Color(1, 1, 1, 0.12)
+const CLEAR_BG := Color(0, 0, 0, 0)
+
 var _list: ItemList
 var _entries: Array = []
+var _draft_path: String = ""
+var _confirm_btn: Button
 var _dialog: FileDialog
+var _tex_check: Texture2D = preload("res://assets/icons/check.svg")
 
 
 func _ready() -> void:
@@ -27,6 +34,7 @@ func _ready() -> void:
 	vbox.add_theme_constant_override("separation", 8)
 	panel.add_child(vbox)
 
+	# Top row: back, spacer, title.
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 6)
 	vbox.add_child(top)
@@ -41,7 +49,7 @@ func _ready() -> void:
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(spacer)
 	var title := Label.new()
-	title.text = "Sound"
+	title.text = "Sounds"
 	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	top.add_child(title)
 
@@ -50,20 +58,29 @@ func _ready() -> void:
 	_list.add_theme_font_size_override("font_size", 13)
 	_list.select_mode = ItemList.SELECT_SINGLE
 	_list.item_selected.connect(_on_item_selected)
+	_list.item_activated.connect(_on_item_activated)
 	vbox.add_child(_list)
 
+	# Bottom row: add, play, confirm.
 	var bottom := HBoxContainer.new()
-	bottom.add_theme_constant_override("separation", 6)
+	bottom.add_theme_constant_override("separation", 8)
+	bottom.alignment = BoxContainer.ALIGNMENT_CENTER
 	vbox.add_child(bottom)
-	var preview := Button.new()
-	preview.text = "Preview"
-	preview.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	preview.pressed.connect(func(): SoundLibrary.play(_selected_path()))
-	bottom.add_child(preview)
-	var add_btn := Button.new()
-	add_btn.text = "Add..."
+
+	var add_btn := _icon_button("res://assets/icons/plus.svg")
 	add_btn.pressed.connect(func(): _dialog.popup_centered())
 	bottom.add_child(add_btn)
+
+	var play_btn := _icon_button("res://assets/icons/speaker.svg")
+	play_btn.pressed.connect(_on_play_pressed)
+	bottom.add_child(play_btn)
+
+	_confirm_btn = _icon_button("res://assets/icons/check.svg")
+	for state in ["icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_focus_color"]:
+		_confirm_btn.add_theme_color_override(state, ACCENT)
+	_confirm_btn.add_theme_color_override("icon_disabled_color", Color(0.36, 0.74, 0.97, 0.35))
+	_confirm_btn.pressed.connect(_on_confirm_pressed)
+	bottom.add_child(_confirm_btn)
 
 	_dialog = FileDialog.new()
 	_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
@@ -78,8 +95,36 @@ func _ready() -> void:
 	add_child(_dialog)
 
 
+func _icon_button(icon_path: String) -> Button:
+	var btn := Button.new()
+	btn.icon = load(icon_path)
+	btn.expand_icon = true
+	btn.custom_minimum_size = Vector2(28, 28)
+	btn.add_theme_constant_override("icon_max_width", 20)
+	var padded := StyleBoxEmpty.new()
+	padded.set_content_margin_all(6)
+	btn.add_theme_stylebox_override("normal", padded)
+	btn.add_theme_stylebox_override("focus", padded)
+	btn.add_theme_stylebox_override("hover", _hover_box(0.15))
+	btn.add_theme_stylebox_override("pressed", _hover_box(0.24))
+	return btn
+
+
+func _hover_box(alpha: float) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(1, 1, 1, alpha)
+	sb.set_corner_radius_all(6)
+	sb.set_content_margin_all(6)
+	return sb
+
+
+func _confirmed_path() -> String:
+	return SoundLibrary.resolve_selected()
+
+
 func _on_visibility() -> void:
 	if visible:
+		_draft_path = _confirmed_path()
 		_rebuild()
 	else:
 		SoundLibrary.stop()
@@ -88,8 +133,11 @@ func _on_visibility() -> void:
 func _rebuild() -> void:
 	_list.clear()
 	_entries.clear()
-	var current := SoundLibrary.resolve_selected()
+	var confirmed := _confirmed_path()
+	if _draft_path.is_empty():
+		_draft_path = confirmed
 	var last_cat := ""
+	var selected_idx := -1
 	for e in SoundLibrary.list_sounds():
 		if e.category != last_cat:
 			last_cat = e.category
@@ -99,30 +147,66 @@ func _rebuild() -> void:
 		_list.add_item(e.name)
 		var idx := _list.item_count - 1
 		_entries.append(e)
-		if e.path == current:
-			_list.select(idx)
+		if e.path == _draft_path:
+			selected_idx = idx
+	if selected_idx >= 0:
+		_list.select(selected_idx)
+		_list.scroll_to_item(selected_idx)
+	_refresh_confirmed_marker()
+	_refresh_confirm_state()
+
+
+func _refresh_confirmed_marker() -> void:
+	var confirmed := _confirmed_path()
+	var sel := _list.get_selected_items()
+	var sel_idx: int = sel[0] if sel.size() > 0 else -1
+	for i in _list.item_count:
+		var e = _entries[i]
+		if e == null:
+			continue
+		var is_confirmed: bool = e.path == confirmed
+		_list.set_item_icon(i, _tex_check if is_confirmed else null)
+		var gray: bool = is_confirmed and i != sel_idx
+		_list.set_item_custom_bg_color(i, CONFIRMED_BG if gray else CLEAR_BG)
+
+
+func _refresh_confirm_state() -> void:
+	_confirm_btn.disabled = _draft_path == _confirmed_path()
 
 
 func _on_item_selected(idx: int) -> void:
 	if idx >= _entries.size() or _entries[idx] == null:
 		return
 	var entry: Dictionary = _entries[idx]
-	SoundLibrary.stop()
-	ConfigStore.set_sound_path("" if entry.path == SoundLibrary.DEFAULT_SOUND else entry.path)
+	_draft_path = entry.path
+	_refresh_confirmed_marker()
+	_refresh_confirm_state()
 
 
-func _selected_path() -> String:
-	var sel := _list.get_selected_items()
-	if sel.size() > 0 and _entries[sel[0]] != null:
-		return _entries[sel[0]].path
-	return SoundLibrary.resolve_selected()
+func _on_item_activated(idx: int) -> void:
+	if idx >= _entries.size() or _entries[idx] == null:
+		return
+	var entry: Dictionary = _entries[idx]
+	if entry.path == _confirmed_path():
+		return
+	_confirm(entry.path)
+
+
+func _on_play_pressed() -> void:
+	SoundLibrary.play(_draft_path)
+
+
+func _on_confirm_pressed() -> void:
+	_confirm(_draft_path)
+
+
+func _confirm(path: String) -> void:
+	ConfigStore.set_sound_path("" if path == SoundLibrary.DEFAULT_SOUND else path)
+	_draft_path = _confirmed_path()
+	_rebuild()
+	SoundLibrary.play(_draft_path)
 
 
 func _on_file_selected(path: String) -> void:
-	var dst := SoundLibrary.import_sound(path)
-	ConfigStore.set_sound_path(dst)
+	_draft_path = SoundLibrary.import_sound(path)
 	_rebuild()
-	for i in _list.item_count:
-		if _entries[i] != null and _entries[i].path == dst:
-			_list.select(i)
-			break

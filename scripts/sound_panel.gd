@@ -34,9 +34,9 @@ func _ready() -> void:
 	vbox.add_theme_constant_override("separation", 8)
 	panel.add_child(vbox)
 
-	# Top row: back, spacer, title.
-	var top := HBoxContainer.new()
-	top.add_theme_constant_override("separation", 6)
+	# Top row: back button left, title anchored to exact center.
+	var top := Control.new()
+	top.custom_minimum_size = Vector2(0, 26)
 	vbox.add_child(top)
 	var back := Button.new()
 	back.icon = load("res://assets/icons/arrow-left.svg")
@@ -45,18 +45,13 @@ func _ready() -> void:
 	back.add_theme_constant_override("icon_max_width", 16)
 	back.pressed.connect(func(): back_pressed.emit())
 	top.add_child(back)
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(spacer)
-	var center := CenterContainer.new()
-	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(center)
+	back.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
 	var title := Label.new()
 	title.text = "Sounds"
-	center.add_child(title)
-	var balance := Control.new()
-	balance.custom_minimum_size = back.custom_minimum_size
-	top.add_child(balance)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	top.add_child(title)
+	title.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 
 	_list = ItemList.new()
 	_list.size_flags_vertical = Control.SIZE_EXPAND_FILL

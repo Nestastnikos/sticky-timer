@@ -1,5 +1,12 @@
 extends Control
-## Root: wires screens to AppState, owns the right-click quit menu.
+## Root: wires screens to AppState, owns the right-click quit menu,
+## and enforces per-screen window sizing.
+
+const CONFIG_MIN_SIZE := Vector2i(220, 220)
+const TIMER_MIN_SIZE := Vector2i(125, 125)
+
+var _config_size := CONFIG_MIN_SIZE
+var _timer_size := CONFIG_MIN_SIZE
 
 @onready var _config: Control = $ConfigScreen
 @onready var _timer: Control = $TimerScreen
@@ -18,6 +25,7 @@ func _ready() -> void:
 	if _menu.item_count == 0:
 		_menu.add_item("Quit")
 	_menu.id_pressed.connect(func(_id): get_tree().quit())
+	get_window().size_changed.connect(_on_window_resized)
 	_apply_state(AppState.state)
 
 
@@ -39,6 +47,25 @@ func _apply_state(s: int) -> void:
 	_config.visible = s == AppState.State.CONFIG
 	_timer.visible = s == AppState.State.TIMER
 	_sounds.visible = s == AppState.State.SOUND
+	var win := get_window()
+	if s == AppState.State.TIMER:
+		win.min_size = TIMER_MIN_SIZE
+		win.size = _timer_size
+	else:
+		win.min_size = CONFIG_MIN_SIZE
+		win.size = _config_size
+
+
+func _on_window_resized() -> void:
+	var win := get_window()
+	if AppState.state == AppState.State.TIMER:
+		var square := maxi(maxi(win.size.x, win.size.y), TIMER_MIN_SIZE.x)
+		if win.size != Vector2i(square, square):
+			win.size = Vector2i(square, square)
+		else:
+			_timer_size = win.size
+	else:
+		_config_size = win.size
 
 
 func _unhandled_input(event: InputEvent) -> void:

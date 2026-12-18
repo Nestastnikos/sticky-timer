@@ -39,8 +39,10 @@ func _ready() -> void:
 	sound_btn.pressed.connect(func(): settings_pressed.emit())
 	top.add_child(sound_btn)
 	var close_btn := Button.new()
-	close_btn.text = "X"
+	close_btn.icon = load("res://assets/icons/x.svg")
+	close_btn.expand_icon = true
 	close_btn.custom_minimum_size = Vector2(26, 26)
+	close_btn.add_theme_constant_override("icon_max_width", 14)
 	close_btn.pressed.connect(func(): get_tree().quit())
 	top.add_child(close_btn)
 

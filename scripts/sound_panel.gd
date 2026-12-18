@@ -31,8 +31,10 @@ func _ready() -> void:
 	top.add_theme_constant_override("separation", 6)
 	vbox.add_child(top)
 	var back := Button.new()
-	back.text = "< Back"
-	back.custom_minimum_size = Vector2(64, 26)
+	back.icon = load("res://assets/icons/arrow-left.svg")
+	back.expand_icon = true
+	back.custom_minimum_size = Vector2(30, 26)
+	back.add_theme_constant_override("icon_max_width", 16)
 	back.pressed.connect(func(): back_pressed.emit())
 	top.add_child(back)
 	var spacer := Control.new()
@@ -79,6 +81,8 @@ func _ready() -> void:
 func _on_visibility() -> void:
 	if visible:
 		_rebuild()
+	else:
+		SoundLibrary.stop()
 
 
 func _rebuild() -> void:

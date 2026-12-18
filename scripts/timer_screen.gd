@@ -71,6 +71,7 @@ func _icon_button(icon_path: String) -> Button:
 	padded.set_content_margin_all(6)
 	btn.add_theme_stylebox_override("normal", padded)
 	btn.add_theme_stylebox_override("focus", padded)
+	btn.add_theme_stylebox_override("disabled", padded)
 	var hover := _hover_box(0.15)
 	btn.add_theme_stylebox_override("hover", hover)
 	var pressed := _hover_box(0.24)

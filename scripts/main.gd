@@ -10,6 +10,8 @@ func _ready() -> void:
 	AppState.state_changed.connect(_on_state_changed)
 	_config.start_pressed.connect(_on_start_pressed)
 	_config.settings_pressed.connect(func(): AppState.state = AppState.State.SOUND)
+	_timer.pause_pressed.connect(func(): AppState.toggle_pause())
+	_timer.stop_pressed.connect(func(): AppState.stop())
 	if _menu.item_count == 0:
 		_menu.add_item("Quit")
 	_menu.id_pressed.connect(func(_id): get_tree().quit())

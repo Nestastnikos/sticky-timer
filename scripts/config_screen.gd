@@ -11,7 +11,7 @@ var _start_btn: Button
 func _ready() -> void:
 	var panel := PanelContainer.new()
 	add_child(panel)
-	panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.12, 0.13, 0.16, 0.97)
 	sb.set_corner_radius_all(18)

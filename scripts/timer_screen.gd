@@ -20,7 +20,7 @@ func _ready() -> void:
 
 	var center := CenterContainer.new()
 	add_child(center)
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 2)
 	center.add_child(vbox)

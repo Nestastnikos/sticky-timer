@@ -1,0 +1,5 @@
+# Godot
+.godot/
+
+# Exported binaries
+build/

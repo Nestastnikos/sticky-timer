@@ -94,11 +94,23 @@ func _on_tick(left: float, _total: float) -> void:
 
 func _draw() -> void:
 	var c := size / 2.0
-	var r := minf(size.x, size.y) / 2.0 - 6.0
-	draw_circle(c, r, Color(0.10, 0.11, 0.14, 0.92))
+	var rx := size.x / 2.0 - 6.0
+	var ry := size.y / 2.0 - 6.0
 	var frac := 1.0
 	if AppState.total_seconds > 0.0:
 		frac = clampf(AppState.time_left / AppState.total_seconds, 0.0, 1.0)
-	draw_arc(c, r - 6.0, -PI / 2.0, -PI / 2.0 + TAU, 128, Color(1, 1, 1, 0.07), 7.0, true)
+	draw_colored_polygon(_ellipse_points(c, rx, ry, 0.0, 1.0), Color(0.10, 0.11, 0.14, 0.92))
+	draw_polyline(
+		_ellipse_points(c, rx - 6.0, ry - 6.0, 0.0, 1.0), Color(1, 1, 1, 0.07), 7.0, true)
 	var col := Color(0.36, 0.74, 0.97, 0.30 if AppState.paused else 0.95)
-	draw_arc(c, r - 6.0, -PI / 2.0 + TAU * (1.0 - frac), -PI / 2.0 + TAU, 128, col, 7.0, true)
+	draw_polyline(_ellipse_points(c, rx - 6.0, ry - 6.0, 1.0 - frac, 1.0), col, 7.0, true)
+
+
+func _ellipse_points(center: Vector2, rx: float, ry: float, from_frac: float, to_frac: float) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	var sweep := absf(to_frac - from_frac)
+	var count := maxi(2, int(round(sweep * 128.0)))
+	for i in count + 1:
+		var a := -PI / 2.0 + TAU * (from_frac + sweep * float(i) / float(count))
+		points.append(center + Vector2(cos(a) * rx, sin(a) * ry))
+	return points

@@ -1,6 +1,10 @@
 ; Engine configuration file.
 ; It's best edited using the editor UI and not directly,
 ; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
 
 config_version=5
 
@@ -16,17 +20,18 @@ config/icon="res://icon.svg"
 AppState="*res://scripts/app_state.gd"
 ConfigStore="*res://scripts/config_store.gd"
 SoundLibrary="*res://scripts/sound_library.gd"
+KeyBinds="*res://scripts/keybinds.gd"
 
 [display]
 
 window/size/viewport_width=220
 window/size/viewport_height=220
-window/size/min_width=100
-window/size/min_height=100
 window/size/borderless=true
 window/size/always_on_top=true
 window/size/transparent=true
 window/per_pixel_transparency/allowed=true
+window/size/min_width=100
+window/size/min_height=100
 
 [rendering]
 

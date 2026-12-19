@@ -5,7 +5,7 @@ extends Node
 ## The section is read once at startup; changes require an app restart.
 
 const SAVE_PATH := "user://settings.cfg"
-const MOVE_SPEED := 100.0  # px per second while a move key is held
+const MOVE_SPEED := 300.0  # px per second while a move key is held
 const MOVE_ACTIONS := ["move_left", "move_right", "move_up", "move_down"]
 const COUNT_ACTIONS := ["config_left", "config_right", "sound_down", "sound_up", "move_left", "move_right", "move_up", "move_down"]
 

@@ -21,6 +21,7 @@ const DEFAULTS := {
 	"sound_up": "K",
 	"sound_confirm": "Space",
 	"sound_play": "P",
+	"sound_add": "Plus",
 	"sound_back": "Ctrl+O",
 	"move_left": "Left",
 	"move_right": "Right",
@@ -145,6 +146,7 @@ func _parse(desc: String) -> Dictionary:
 	var shift := false
 	var alt := false
 	var meta := false
+	var ignore_shift := false
 	var key := KEY_NONE
 	for part in desc.split("+", false):
 		var p := part.strip_edges().to_upper()
@@ -157,10 +159,15 @@ func _parse(desc: String) -> Dictionary:
 				alt = true
 			"META", "CMD", "SUPER":
 				meta = true
+			"PLUS":
+				# Godot has no main-row KEY_PLUS: "+" arrives as KEY_EQUAL with
+				# shift on some layouts and without it on others.
+				key = KEY_EQUAL
+				ignore_shift = true
 			_:
 				var kc := OS.find_keycode_from_string(p)
 				if kc != KEY_NONE:
 					key = kc
 	if key == KEY_NONE:
 		return {}
-	return {"key": key, "ctrl": ctrl, "shift": shift, "alt": alt, "meta": meta}
+	return {"key": key, "ctrl": ctrl, "shift": shift, "alt": alt, "meta": meta, "ignore_shift": ignore_shift}

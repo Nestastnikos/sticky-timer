@@ -156,6 +156,8 @@ func _route_key(action: String, count: int) -> void:
 					_sounds.confirm_selection()
 				"sound_play":
 					_sounds.play_selected()
+				"sound_add":
+					_sounds.open_add_dialog()
 				"sound_back":
 					AppState.state = AppState.State.CONFIG
 	match action:

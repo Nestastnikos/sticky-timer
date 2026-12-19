@@ -205,6 +205,10 @@ func move_selection(delta_items: int) -> void:
 	_center_item.call_deferred(cur)
 
 
+func open_add_dialog() -> void:
+	_dialog.popup_centered()
+
+
 func play_selected() -> void:
 	_on_play_pressed()
 

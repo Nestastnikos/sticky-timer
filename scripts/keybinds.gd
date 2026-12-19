@@ -29,6 +29,24 @@ const DEFAULTS := {
 	"move_center": "Shift+0",
 }
 
+# Allowed AppState.State values per action (0=CONFIG, 1=TIMER, 2=SOUND).
+# Actions not listed here are active in every state; this resolves duplicate
+# keys (Space, S) to the binding that is meaningful in the current mode.
+const SCOPES := {
+	"timer_pause_resume": [1],
+	"timer_stop": [1],
+	"config_left": [0],
+	"config_right": [0],
+	"config_start": [0],
+	"config_quit": [0],
+	"config_sounds": [0],
+	"sound_down": [2],
+	"sound_up": [2],
+	"sound_confirm": [2],
+	"sound_play": [2],
+	"sound_back": [2],
+}
+
 var _binds: Dictionary = {}
 var _count_text := ""
 var _held := {}
@@ -51,15 +69,15 @@ func _ready() -> void:
 			_binds[action] = parsed
 
 
-## Feed a pressed key; returns {"action": String, "count": int} or {} when
-## unmatched. Digits accumulate a vim-style count prefix for the next
-## countable command (h/l/j/k/arrows).
-func feed(event: InputEventKey) -> Dictionary:
+## Feed a pressed key along with the active AppState.State; returns
+## {"action": String, "count": int} or {} when unmatched. Digits accumulate a
+## vim-style count prefix for the next countable command (h/l/j/k/arrows).
+func feed(event: InputEventKey, state: int) -> Dictionary:
 	if event.echo or not event.pressed:
 		return {}
-	var action := _match(event)
+	var action := _match(event, state)
 	if action.is_empty():
-		if _is_count_digit(event):
+		if is_count_digit(event):
 			_count_text += str(event.keycode - KEY_0)
 		else:
 			_count_text = ""
@@ -74,7 +92,7 @@ func feed(event: InputEventKey) -> Dictionary:
 ## Match a released key; clears held state for move keys and returns the
 ## action name ("" when not a move key).
 func release(event: InputEventKey) -> String:
-	var action := _match(event)
+	var action := _match(event, -1)
 	if action in MOVE_ACTIONS:
 		set_move_held(action, false)
 		return action
@@ -82,7 +100,7 @@ func release(event: InputEventKey) -> String:
 
 
 func echo_is_move(event: InputEventKey) -> bool:
-	return event.echo and _match(event) in MOVE_ACTIONS
+	return event.echo and _match(event, -1) in MOVE_ACTIONS
 
 
 func set_move_held(action: String, held: bool) -> void:
@@ -97,22 +115,29 @@ func clear_held() -> void:
 	_held.clear()
 
 
-func _match(event: InputEventKey) -> String:
+func is_count_digit(event: InputEventKey) -> bool:
+	return event.keycode >= KEY_0 and event.keycode <= KEY_9 \
+			and not event.ctrl_pressed and not event.shift_pressed \
+			and not event.alt_pressed and not event.meta_pressed
+
+
+func _match(event: InputEventKey, state: int) -> String:
 	for action in _binds:
+		if not _in_scope(action, state):
+			continue
 		var b: Dictionary = _binds[action]
+		var shift_ok: bool = b.get("ignore_shift", false) or event.shift_pressed == b.shift
 		if event.keycode == b.key \
 				and event.ctrl_pressed == b.ctrl \
-				and event.shift_pressed == b.shift \
+				and shift_ok \
 				and event.alt_pressed == b.alt \
 				and event.meta_pressed == b.meta:
 			return action
 	return ""
 
 
-func _is_count_digit(event: InputEventKey) -> bool:
-	return event.keycode >= KEY_0 and event.keycode <= KEY_9 \
-			and not event.ctrl_pressed and not event.shift_pressed \
-			and not event.alt_pressed and not event.meta_pressed
+func _in_scope(action: String, state: int) -> bool:
+	return not SCOPES.has(action) or state in SCOPES[action]
 
 
 func _parse(desc: String) -> Dictionary:

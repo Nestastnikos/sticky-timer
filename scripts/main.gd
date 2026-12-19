@@ -32,10 +32,18 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventKey \
-			and (AppState.state == AppState.State.TIMER or AppState.state == AppState.State.SOUND) \
-			and _consume_key(event):
-		get_viewport().set_input_as_handled()
+	if not (event is InputEventKey):
+		return
+	var state := AppState.state
+	if state == AppState.State.TIMER or state == AppState.State.SOUND:
+		if _consume_key(event):
+			get_viewport().set_input_as_handled()
+	elif state == AppState.State.CONFIG:
+		# Letters and punctuation binds stay pre-GUI so they work while the
+		# minutes field is focused; bare digits remain GUI-first for typing
+		# and count prefixes.
+		if not KeyBinds.is_count_digit(event) and _consume_key(event):
+			get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -107,7 +115,7 @@ func _consume_key(event: InputEventKey) -> bool:
 		return KeyBinds.echo_is_move(event)
 	if not event.pressed:
 		return KeyBinds.release(event) != ""
-	var res := KeyBinds.feed(event)
+	var res := KeyBinds.feed(event, AppState.state)
 	if res.is_empty():
 		return false
 	var action: String = res["action"]

@@ -182,6 +182,39 @@ func _refresh_confirm_state() -> void:
 	_confirm_btn.disabled = _draft_path == _confirmed_path()
 
 
+func move_selection(delta_items: int) -> void:
+	var sel := _list.get_selected_items()
+	var idx: int = sel[0] if sel.size() > 0 else -1
+	if idx < 0:
+		return
+	var step := 1 if delta_items >= 0 else -1
+	var remaining := absi(delta_items)
+	var cur := idx
+	while remaining > 0:
+		var nxt := cur + step
+		if nxt < 0 or nxt >= _entries.size():
+			break
+		cur = nxt
+		if _entries[nxt] == null:
+			continue
+		remaining -= 1
+	if cur == idx:
+		return
+	_list.select(cur)
+	_on_item_selected(cur)
+	_center_item.call_deferred(cur)
+
+
+func play_selected() -> void:
+	_on_play_pressed()
+
+
+func confirm_selection() -> void:
+	if _confirm_btn.disabled:
+		return
+	_on_confirm_pressed()
+
+
 func _on_item_selected(idx: int) -> void:
 	if idx >= _entries.size() or _entries[idx] == null:
 		return

@@ -91,6 +91,14 @@ func _ready() -> void:
 	_on_text_changed(_line.text)
 
 
+func adjust(delta_minutes: int) -> void:
+	_set_minutes(_current_minutes() + delta_minutes)
+
+
+func try_start() -> void:
+	_on_start()
+
+
 func _current_minutes() -> int:
 	var v := _line.text.to_int()
 	if v <= 0:

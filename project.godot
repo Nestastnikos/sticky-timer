@@ -24,6 +24,7 @@ KeyBinds="*res://scripts/keybinds.gd"
 
 [display]
 
+display_server/driver.linuxbsd="wayland"
 window/size/viewport_width=220
 window/size/viewport_height=220
 window/size/borderless=true

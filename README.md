@@ -19,6 +19,28 @@ to the setup screen.
 
 Requires [Godot 4.6](https://godotengine.org/download) or newer.
 
+```sh
+# run from the project directory
+godot --path .
+
+# or open the project in the Godot editor and press F5
+godot -e --path .
+```
+
+Standalone binaries can be exported with the included presets
+(Linux / Windows / macOS under `export_presets.cfg`) — install the matching
+Godot export templates, then export from the editor or:
+
+```sh
+mkdir -p build
+godot --headless --path . --export-release "Linux" build/sticky-timer.x86_64
+```
+
+On Linux the app prefers the native Wayland display server: a hidden or
+occluded window keeps its countdown running and plays the finish sound on
+time, instead of pausing with the compositor's frame throttling. On an
+X11-only session, launch with `godot --display-driver x11 --path .`.
+
 ## Usage
 
 **Setup screen** — type a whole number of minutes (1–120) or use the
